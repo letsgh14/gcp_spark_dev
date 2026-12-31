@@ -104,19 +104,29 @@ Wyniki pojawią się w `gs://<data-bucket>/output/`.
 ### 4. Spark UI przez SSH tunnel
 
 ```bash
-# Polecenie z outputu Terraform:
-terraform output spark_ui_port_forward
+# Wypisuje polecenie z outputu Terraform — skopiuj je i uruchom:
+terraform output -raw spark_ui_port_forward
 ```
 
-- `localhost:4040` — Spark UI (joby, DAG, executory)
-- `localhost:8080` — YARN ResourceManager
+Tunel prowadzi przez IAP do mastera i działa, dopóki polecenie jest uruchomione (Ctrl+C kończy). Wymaga działającego klastra.
+
+- `http://localhost:18080` — Spark History Server: Spark UI (joby, DAG, executory) zakończonych jobów; trwające są pod linkiem „Show incomplete applications”
+- `http://localhost:8088` — YARN ResourceManager
+
+Linki w YARN prowadzą do nazwy mastera (`spark-training-cluster-m`), której Twój komputer nie zna — zamień ją w adresie na `localhost`.
+
+Port 4040 nie zadziała: Dataproc ustawia `spark.ui.port = 0`, więc UI trwającego joba dostaje losowy port.
 
 ### 5. Grafana
 
 ```bash
-# Polecenie z outputu Terraform — otwiera Grafanę na http://localhost:3000
+# Wypisuje polecenie z outputu Terraform — skopiuj je i uruchom:
 terraform output -raw grafana_proxy
 ```
+
+Polecenie uruchamia lokalne proxy do Cloud Run, które dodaje do żądań Twój token Google. Grafana jest pod `http://localhost:3000`, dopóki proxy działa (Ctrl+C kończy). To nie jest tunel SSH, więc klaster nie musi działać. `gcloud` może poprosić o instalację komponentu `cloud-run-proxy`. Sam adres `grafana_url` otwarty w przeglądarce zwraca 403, bo przeglądarka nie wysyła tokenu.
+
+> `localhost` to komputer, na którym uruchamiasz polecenie. Jeśli pracujesz na zdalnej maszynie, uruchom je u siebie albo przekieruj port. Dotyczy to też tunelu do Spark UI.
 
 Dashboard **Klaster Spark (Dataproc)** otwiera się jako strona startowa. Szczegóły w sekcji [Obserwowalność](#obserwowalność).
 
@@ -151,9 +161,9 @@ terraform destroy
 | `master_instance_name` | Nazwa VM mastera |
 | `staging_bucket` | Bucket GCS dla Dataproc |
 | `data_bucket` | Bucket GCS na dane i wyniki |
-| `spark_ui_port_forward` | Gotowe polecenie SSH tunnel do Spark UI |
+| `spark_ui_port_forward` | Gotowe polecenie tunelu SSH (przez IAP) do Spark History Server i YARN |
 | `grafana_url` | Adres Grafany na Cloud Run (wymaga uwierzytelnienia IAM) |
-| `grafana_proxy` | Gotowe polecenie otwierające Grafanę na `localhost:3000` |
+| `grafana_proxy` | Gotowe polecenie proxy do Grafany na `localhost:3000` |
 
 ## Obserwowalność
 

@@ -19,8 +19,8 @@ output "data_bucket" {
 }
 
 output "spark_ui_port_forward" {
-  description = "Polecenie do tunelu SSH na Spark UI (port 4040)"
-  value       = "gcloud compute ssh ${module.dataproc.master_instance_name} --zone=${var.zone} -- -L 4040:localhost:4040 -L 8080:localhost:8080 -N"
+  description = "Polecenie do tunelu SSH (przez IAP) na Spark History Server (port 18080) i YARN ResourceManager (port 8088)"
+  value       = "gcloud compute ssh ${module.dataproc.master_instance_name} --zone=${var.zone} --project=${var.project_id} --tunnel-through-iap -- -L 18080:${module.dataproc.master_instance_name}:18080 -L 8088:${module.dataproc.master_instance_name}:8088 -N"
 }
 
 output "grafana_url" {
